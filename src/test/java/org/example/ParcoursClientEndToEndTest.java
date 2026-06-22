@@ -11,7 +11,6 @@ class ParcoursClientEndToEndTest {
 
     @Test
     void parcoursComplet_chercherReserverPayer() {
-        // 1. Mise en place du contexte (trajet, vehicule, depart disponible)
         Trajet trajet = new Trajet(UUID.randomUUID(), "Tana", "Tamatave", 350.0, 20000.0);
         Vehicule vehicule = new Vehicule(UUID.randomUUID(), "1010 TBA", 12, "VIP");
         Depart depart = new Depart(UUID.randomUUID(), trajet, LocalDateTime.now().plusDays(2),
@@ -19,18 +18,18 @@ class ParcoursClientEndToEndTest {
 
         Client client = new Client(UUID.randomUUID(), "Mira", "mira@mail.com", "pass123", "0320001122");
 
-        // 2. Le client reserve une place
+
         Reservation reservation = client.reserverPlace(depart, 1);
         assertEquals(StatutReservation.EN_ATTENTE, reservation.getStatut());
         assertEquals(11, depart.getPlacesDisponibles());
 
-        // 3. Le client paie sa reservation
+
         Paiement paiement = new Paiement(UUID.randomUUID(), reservation.getMontant(),
                 MethodePaiement.MOBILE_MONEY, StatutPaiement.EN_COURS,
                 LocalDateTime.now(), reservation);
         paiement.effectuer();
 
-        // 4. Verifications finales : tout le parcours a bien abouti
+
         assertEquals(StatutPaiement.REUSSI, paiement.getStatut());
         assertEquals(StatutReservation.CONFIRMEE, reservation.getStatut());
         assertEquals(11, depart.getPlacesDisponibles());
